@@ -68,3 +68,16 @@ jobs:
       tag: ${{ needs.get-tag.outputs.tag }}
       environment: prod
       tag_latest: true
+
+  update-chart:
+    name: Update Chart
+    needs: [release-please, deploy-prod, get-tag]
+    if: ${{ always() && needs.get-tag.result == 'success' && needs.deploy-prod.result == 'success' }}
+    uses: sondresjolyst/tumogroup-charts/.github/workflows/update-chart.yml@a6076b53890f12838c5545c3a1b47d81cf579add # main
+    permissions:
+      contents: read
+    secrets:
+      CHARTS_PAT: ${{ secrets.CHARTS_PAT }}
+    with:
+      chart_name: bobby-api
+      tag: ${{ needs.get-tag.outputs.tag }}
